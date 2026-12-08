@@ -4,5 +4,7 @@ services:
     image: scaner-locatel:latest
     container_name: scaner-locatel
     restart: unless-stopped
+    env_file:
+      - .env
     ports:
-      - "8080:80"
+      - "${PORT:-3001}:${PORT:-3001}"

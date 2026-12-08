@@ -3,29 +3,32 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copiar manifiestos de dependencias
+# Copiar manifiestos de dependencias e instalar
 COPY package*.json ./
+RUN npm ci
 
-# Instalar dependencias
-RUN npm install
-
-# Copiar el resto del código fuente
+# Copiar código fuente y compilar el frontend Vite/React
 COPY . .
-
-# Compilar la aplicación React con Vite
 RUN npm run build
 
-# Etapa 2: Servidor de producción ultraliviano con Nginx
-FROM nginx:alpine
+# Etapa 2: Servidor de producción ultraliviano con Node.js nativo (sin node_modules)
+FROM node:20-alpine
 
-# Copiar configuración de Nginx optimizada
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+WORKDIR /app
 
-# Copiar archivos estáticos compilados desde la etapa de construcción
-COPY --from=builder /app/dist /usr/share/nginx/html
+ENV NODE_ENV=production
+ENV PORT=3001
 
-# Exponer el puerto estándar HTTP
-EXPOSE 80
+# Copiar únicamente lo necesario para server.js
+COPY --from=builder --chown=node:node /app/package.json ./
+COPY --from=builder --chown=node:node /app/server.js ./
+COPY --from=builder --chown=node:node /app/dist ./dist
 
-# Iniciar servidor Nginx
-CMD ["nginx", "-g", "daemon off;"]
+USER node
+
+EXPOSE 3001
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "const p=process.env.PORT||3001;fetch('http://127.0.0.1:'+p+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "server.js"]
