@@ -1,6 +1,13 @@
 node_modules
 dist
+envio
+logs
+.env
 .git
 .gemini
 *.log
+*.tmp
+*.tmp.pdf
+*.rar
+*.zip
 npm-debug.log*

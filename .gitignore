@@ -6,7 +6,9 @@ node_modules/
 # Build y producción
 dist/
 dist-ssr/
+envio/
 *.local
+*.rar
 
 # Certificados SSL y claves privadas (¡NUNCA subir al repositorio!)
 ssl/

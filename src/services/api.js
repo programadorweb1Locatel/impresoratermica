@@ -1,8 +1,9 @@
 /**
- * Servicio de consulta directa a la API de Locatel
+ * Servicio de consulta a la API de Locatel
  */
 
-export const API_URL_DEFECTO = "https://consultor344.locatel.com.ve/api";
+// Lee el endpoint desde las variables de entorno (.env). Por defecto usa "/api" (recomendado para proxy)
+export const API_URL_DEFECTO = import.meta.env.VITE_API_URL || "/api";
 export const URL_TUNEL_DEFECTO = API_URL_DEFECTO; 
 
 export async function buscarProductoPorCodigo(codigo, endpointUrl = API_URL_DEFECTO) {
